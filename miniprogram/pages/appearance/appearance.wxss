@@ -1,0 +1,2 @@
+.cover-preview{height:400rpx;border-radius:40rpx;position:relative;overflow:hidden}.cover-photo{position:absolute;max-width:none}.palette{display:flex;flex-wrap:wrap;gap:16rpx}.swatch{width:150rpx;height:100rpx;border-radius:20rpx;border:4rpx solid transparent;box-sizing:border-box}.swatch.selected{border-color:#294a35}
+.color-swatch{width:74rpx;height:74rpx;border:1rpx solid #bcc7af;border-radius:50%}.profile-preview{height:700rpx}

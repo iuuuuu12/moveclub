@@ -1,0 +1,60 @@
+<view class="wrap theme-{{theme}}">
+<view class="eyebrow">A LITTLE PLAN FOR YOURSELF</view>
+<view class="title">运动日历</view>
+<view class="calendar-box">
+<view class="row">
+<button size="mini" data-delta="-1" bindtap="changeMonth">‹</button>
+<text>{{month}}</text>
+<button size="mini" data-delta="1" bindtap="changeMonth">›</button>
+</view>
+<view class="week-labels"><text>一</text><text>二</text><text>三</text><text>四</text><text>五</text><text>六</text><text>日</text></view>
+<view class="calendar-grid">
+<view wx:for="{{days}}" wx:key="key" class="cal-day {{item.selected?'selected':''}} {{item.today?'today':''}}">
+<view wx:if="{{!item.blank}}" data-day="{{item.key}}" bindtap="selectDay">{{item.n}}<view wx:if="{{item.hasPlans}}" class="cal-dot {{item.complete?'complete':''}}"/>
+</view>
+</view>
+</view>
+<view class="hint" bindtap="goToday">{{t.s51}}</view>
+</view>
+<view class="row">
+<view class="section">{{selected}}</view>
+<text class="send" bindtap="newPlan">{{t.s52}}</text>
+</view>
+<view wx:if="{{!plans.length}}" class="empty">{{t.s53}}</view>
+<view wx:for="{{plans}}" wx:key="id" class="plan-item">
+<view class="plan-toggle {{item.done?'done':''}}" data-id="{{item.id}}" bindtap="toggle">{{item.done?'✓':''}}</view>
+<view class="plan-content" data-id="{{item.id}}" bindtap="edit">
+<view>{{kindNames[item.kind] || item.kind}} · {{item.minutes}} <text>{{t.s22}}</text>
+</view>
+<view class="hint">{{item.note}}</view>
+<text class="label">{{t.s54}}</text>
+</view>
+</view>
+<view class="hint">{{t.s55}}</view>
+<view wx:if="{{editor}}" class="sheet-mask">
+<scroll-view scroll-y class="plan-sheet">
+<view class="plan-sheet-content">
+<view class="row">
+<view class="section">{{t.s56}}</view>
+<text bindtap="close">✕</text>
+</view>
+<view>{{t.s57}}</view>
+<picker mode="date" value="{{planDay}}" bindchange="dateInput">
+<view class="input">{{planDay}}</view>
+</picker>
+<view>{{t.s58}}</view>
+<input class="input" placeholder="选择或输入运动项目" maxlength="32" value="{{customKind || kinds[kindIndex]}}" bindinput="customInput"/><view class="activity-chips"><button wx:for="{{activities}}" wx:key="*this" class="activity-chip activity-{{index % 4}} {{(customKind || kinds[kindIndex])===item?'selected':''}}" data-kind="{{item}}" bindtap="chooseKind">{{item}}</button></view>
+<view>{{t.s59}}</view>
+<input class="input" type="number" value="{{minutes}}" bindinput="minutesInput"/><view class="duration-presets"><button wx:for="{{[15,30,45,60]}}" wx:key="*this" class="{{minutes==item?'selected':''}}" data-minutes="{{item}}" bindtap="duration">{{item}} 分钟</button></view>
+<view>{{t.s60}}</view>
+<textarea class="input" maxlength="300" value="{{note}}" bindinput="noteInput"/>
+<view class="row">
+<text>{{t.s61}}</text>
+<switch checked="{{done}}" bindchange="doneInput" color="#8aa85e"/>
+</view>
+<button class="btn" bindtap="save" loading="{{busy}}" disabled="{{busy}}">{{t.s62}}</button>
+<button wx:if="{{editing}}" class="secondary-btn" bindtap="remove">{{t.s63}}</button>
+</view>
+</scroll-view>
+</view>
+</view>

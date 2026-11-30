@@ -1,0 +1,24 @@
+<view class="wrap theme-{{theme}}">
+<view class="eyebrow">MAKE IT YOURS</view>
+<view class="title">个人设置</view>
+<view class="profile-photo" bindtap="chooseAvatar">
+<image wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill"/>
+<text wx:else>＋</text>
+<text class="avatar-plus">＋</text>
+</view>
+<view class="hint center">{{t.s1}}</view>
+<view class="section">{{t.s2}}</view>
+<input class="input" value="{{name}}" maxlength="16" bindinput="nameInput"/>
+<view class="section">{{t.s3}}</view>
+<view class="settings-choices">
+<button class="{{themeChoice==='light'?'chosen':''}}" data-value="light" bindtap="chooseTheme"><view class="theme-preview daylight"/><view>浅色</view><view class="choice-caption">浅色界面 {{themeChoice==='light'?'✓':''}}</view></button>
+<button class="{{themeChoice==='dark'?'chosen':''}}" data-value="dark" bindtap="chooseTheme"><view class="theme-preview nightfall"/><view>深色</view><view class="choice-caption">深色界面 {{themeChoice==='dark'?'✓':''}}</view></button>
+</view>
+<view class="section">{{t.s6}}</view>
+<view class="settings-choices">
+<button class="{{languageChoice==='zh'?'chosen':''}}" data-value="zh" bindtap="chooseLanguage">{{t.s7}}</button>
+<button class="{{languageChoice==='en'?'chosen':''}}" data-value="en" bindtap="chooseLanguage">English</button>
+</view>
+<button class="btn" bindtap="save" disabled="{{busy}}" loading="{{busy}}">{{t.s8}}</button>
+<view class="hint">{{t.s9}}</view>
+<view class="settings-security"><view class="section">账号与安全</view><view class="security-links"><view bindtap="bindWechat">微信绑定 <text>↗</text></view><view bindtap="password">修改密码 <text>↗</text></view><view bindtap="recovery">重新生成恢复码 <text>↗</text></view><view bindtap="feedback">意见与问题反馈 <text>↗</text></view><view wx:if="{{me.role==='admin'}}" bindtap="admin">管理员工作台 <text>↗</text></view><view bindtap="switchAccount">切换账号 <text>↗</text></view><view class="signout" bindtap="logout">退出登录</view><view class="signout" bindtap="logoutAll">退出全部设备</view></view></view></view>

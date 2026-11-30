@@ -1,0 +1,2 @@
+/* 共享视觉见 app.wxss */
+.rank-avatar{width:64rpx;height:64rpx;border-radius:50%;background:#e2ead5;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:27rpx;color:#718458;overflow:hidden}.rank-avatar image{width:100%;height:100%}.rank-row{gap:18rpx;padding:28rpx 0}.rank-name{font-size:26rpx;line-height:1.6}.rank-position{font-size:36rpx;min-width:35rpx}.theme-dark .rank-avatar{background:#425333;color:#d7e4c8}

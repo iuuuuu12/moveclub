@@ -1,0 +1,27 @@
+<view class="wrap theme-{{theme}}">
+<view class="eyebrow">{{t.s90}}</view>
+<view class="title">打卡</view><view class="form-label">运动感想</view><textarea class="input" placeholder="{{t.s100}}" maxlength="300" value="{{note}}" bindinput="noteInput"/>
+<view class="upload" bindtap="choose">
+<image wx:if="{{photo}}" src="{{photo}}" mode="aspectFill"/>
+<block wx:else>
+<view class="plus">＋</view>
+<view>{{t.s93}}</view>
+<view class="hint">{{t.s94}}</view>
+</block>
+</view>
+<view class="section">运动项目</view>
+<input class="input" placeholder="选择或输入运动项目" maxlength="32" value="{{customKind || kinds[kindIndex]}}" bindinput="customInput"/><view class="activity-chips"><button wx:for="{{activities}}" wx:key="*this" class="activity-chip activity-{{index % 4}} {{(customKind || kinds[kindIndex])===item?'selected':''}}" data-kind="{{item}}" bindtap="chooseKind">{{item}}</button></view>
+<view>{{t.s96}}</view>
+<input class="input" type="number" value="{{minutes}}" bindinput="minutesInput"/><view class="duration-presets"><button wx:for="{{[15,30,45,60]}}" wx:key="*this" class="{{minutes==item?'selected':''}}" data-minutes="{{item}}" bindtap="duration">{{item}} 分钟</button></view>
+
+<view class="section">谁可以看</view>
+<picker range="{{['仅自己','全部可发布圈子','指定圈子']}}" bindchange="scopeChange">
+<view class="input">{{scopeMode==='private'?'仅自己':scopeMode==='all'?'全部可发布圈子':'指定圈子'}} ↕</view>
+</picker>
+<checkbox-group wx:if="{{scopeMode==='selected'}}" bindchange="circlesChange">
+<label class="record" wx:for="{{circles}}" wx:key="id">
+<checkbox value="{{item.id}}" checked="{{item.checked}}"/>{{item.name}}</label>
+</checkbox-group>
+<view class="hint">同一天可多次记录；分享多个圈子只计一次成绩。</view>
+<button class="btn" bindtap="submit" loading="{{busy}}" disabled="{{busy}}">发布打卡</button>
+<view wx:if="{{reward}}" class="reward-mask"><view class="reward-card"><image class="reward-image" src="/assets/rewards/{{reward.art}}.png" mode="aspectFill"/><view class="reward-copy"><view class="hint center">给坚持的你</view><view class="reward-quote">{{reward.quote}}</view><view class="hint center">{{reward.kind}} · {{reward.minutes}} 分钟</view><button class="btn" bindtap="finishReward">收下这份小成就 ✓</button><view class="hint center" bindtap="finishReward">去练迹看看 ↗</view></view></view></view></view>

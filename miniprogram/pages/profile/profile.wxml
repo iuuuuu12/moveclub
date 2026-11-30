@@ -1,0 +1,60 @@
+<view class="wrap main-page theme-{{theme}}">
+<view class="brand-header"><view class="wordmark">move<text>club.</text></view><view class="header-actions"><button wx:if="{{logged}}" class="circle-entry" bindtap="openCircle">◎ {{circleName}} ⌄</button><button class="account-entry" bindtap="openAccount">{{logged?accountLabel:'立即登录'}}</button></view></view>
+<view class="title">我的</view>
+<view wx:if="{{!logged}}" class="guest-invitation">
+<image class="guest-symbol" src="/assets/mascots/dumbbell.png" mode="aspectFit"/>
+<view class="section">登录后使用此功能</view>
+<view class="hint">登录后可查看个人主页、运动统计和账号设置。</view>
+<button class="btn" bindtap="login">立即登录</button>
+<button class="secondary-btn" bindtap="home">继续浏览首页</button>
+</view>
+<block wx:else>
+<view class="profile-card-native" style="{{coverStyle}}">
+<image wx:if="{{coverPhoto}}" class="profile-cover-photo" src="{{coverPhoto}}" style="{{coverImageStyle}}" mode="scaleToFill"/>
+<view wx:if="{{coverPhoto}}" class="profile-cover-shade"/>
+<button class="profile-cover-edit" bindtap="editCover">更换背景</button>
+<view class="profile-photo" bindtap="settings">
+<image wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill"/>
+<text wx:else>{{me.initial}}</text>
+<text class="avatar-plus">＋</text>
+</view>
+<view class="section center">{{me.name}}</view>
+<view class="hint center">查看运动统计和管理个人资料</view>
+<view class="stats">
+<view>
+<view class="number">{{me.days || 0}}</view>
+<view class="label">打卡天数</view>
+</view>
+<view>
+<view class="number">{{me.minutes || 0}}</view>
+<view class="label">运动分钟</view>
+</view>
+<view>
+<view class="number">{{me.streak || 0}}</view>
+<view class="label">连续天数</view>
+</view>
+</view>
+<button class="secondary-btn profile-settings" bindtap="publicProfile">查看个人主页 ↗</button>
+<view class="hint center">@{{me.username}}</view>
+</view>
+<view class="profile-links">
+<view bindtap="calendar">
+<image class="mi" src="/assets/icons/timer.png"/>
+<text>运动日历</text>
+<text>↗</text>
+</view>
+<view bindtap="rankings">
+<image class="mi" src="/assets/icons/trophy.png"/>
+<text>排行榜</text>
+<text>↗</text>
+</view>
+</view>
+<view class="section">运动记录</view>
+<view class="empty" wx:if="{{!me.records.length}}">先记录今天的一小步。</view>
+<view wx:for="{{displayRecords}}" wx:key="id" class="row record">
+<view class="record-mark">✓</view><view class="record-copy"><view>{{item.kind}}</view><view class="hint">{{item.day}}</view><view wx:if="{{item.note}}" class="record-note">{{item.note}}</view></view><view class="record-minutes">{{item.minutes}}<view class="hint">分钟</view></view>
+</view>
+<button wx:if="{{me.records.length>recordLimit}}" class="secondary-btn" bindtap="moreRecords">更多打卡记录</button></block>
+</view>
+
+<account-menu visible="{{accountMenuOpen}}" user="{{menuUser}}" theme="{{theme}}" bind:close="closeAccountMenu" bind:select="accountMenuSelect"/>

@@ -1,0 +1,1 @@
+Component({properties:{visible:Boolean,user:Object,theme:String},methods:{close(){this.triggerEvent('close')},noop(){},select(e){this.triggerEvent('select',{action:e.currentTarget.dataset.action})}}});

@@ -1,0 +1,29 @@
+<view class="wrap main-page theme-{{theme}}">
+ <view class="brand-header">
+  <view class="wordmark">move<text>club.</text></view>
+  <view class="header-actions"><button wx:if="{{logged}}" class="circle-entry" bindtap="circle">◎ {{circleName}} ⌄</button><button class="account-entry" bindtap="openAccount">{{logged?accountLabel:'立即登录'}}</button></view>
+ </view>
+ <view class="timeline-cover {{coverDark?'cover-dark':''}}" style="{{coverStyle}}">
+  <image wx:if="{{coverPhoto}}" class="cover-photo" src="{{coverPhoto}}" style="{{coverImageStyle}}" mode="scaleToFill"/>
+  <view class="cover-copy"><view class="title">运动记录</view><view class="cover-sub">记录训练，分享每一次进步</view></view>
+  <image wx:if="{{!coverPhoto}}" class="cover-mascot" src="/assets/mascots/dumbbell.png" mode="aspectFit"/>
+  <button wx:if="{{logged}}" class="cover-edit" bindtap="editCover">更换背景</button>
+ </view>
+ <view wx:if="{{!logged}}" class="guest-invitation"><view class="section">登录后查看运动记录</view><view class="hint">记录训练，和运动搭子分享每一次进步。</view><button class="btn" bindtap="login">立即登录</button><button class="secondary-btn" bindtap="home">继续浏览首页</button></view>
+ <block wx:else>
+  <view class="timeline-toolbar"><button class="scope-entry" bindtap="circle">◎ {{circleName}} ⌄</button><view class="scope-actions"><button class="personal-entry" bindtap="mode">{{mode==='mine'?'圈子动态':'个人动态'}}</button><button class="publish-entry" bindtap="publish">打卡</button></view></view>
+  <view wx:if="{{mode==='mine'}}" class="personal-tools"><text>我的{{trash?'回收站':'全部运动记录'}}</text><text bindtap="trash">{{trash?'返回动态':'回收站'}}</text></view>
+  <view wx:if="{{!posts.length}}" class="empty">{{busy?'正在加载练迹…':'暂无练迹，先留下今天的一小步。'}}</view>
+  <view class="moment-post" wx:for="{{posts}}" wx:key="id">
+   <view class="moment-head"><view class="moment-avatar" data-user="{{item.user_id || item.id}}" bindtap="openPerson"><image wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill"/><text wx:else>{{item.initial}}</text></view><view class="moment-person"><view class="moment-name">{{item.name}}</view><view class="moment-meta">@{{item.username}} · {{item.timeLabel}}</view></view><image class="moment-spark" src="/assets/mascots/shoe.png" mode="aspectFit"/></view>
+   <view wx:if="{{item.note}}" class="moment-note">{{item.note}}</view>
+   <view class="moment-photo-wrap" data-id="{{item.id}}" bindtap="detail"><image wx:if="{{item.photoUrl}}" class="moment-photo" src="{{item.photoUrl}}" mode="aspectFill"/><view wx:else class="empty">照片暂时无法加载，点开详情重试</view><view class="workout-label"><text>{{item.kind}}</text><view>{{item.minutes}}<text> 分钟</text></view></view></view>
+   <view wx:if="{{item.owner_hidden}}" class="hint hidden-note">已隐藏</view>
+   <block wx:if="{{mode==='circle'}}"><view class="moment-interactions"><button class="moment-like {{item.liked?'liked':''}}" data-id="{{item.id}}" bindtap="like">{{item.liked?'♥':'♡'}} {{item.likes}} 鼓励</button><button data-id="{{item.id}}" bindtap="detail">↩ {{item.commentCount}} 回应</button></view><view class="moment-comments"><view wx:if="{{item.commentCount>6 && !expanded[item.id]}}" class="hint" data-id="{{item.id}}" bindtap="expand">展开全部 {{item.commentCount}} 条回应</view><view wx:for="{{item.previewComments}}" wx:for-item="comment" wx:key="id" class="inline-comment"><text data-user="{{comment.user_id}}" bindtap="openPerson">{{comment.name}}</text><text data-post="{{item.id}}" data-id="{{comment.id}}" data-name="{{comment.name}}" bindtap="reply">{{comment.replyTo?' 回复 '+comment.replyTo:''}}：{{comment.text}} ↩</text><text wx:if="{{comment.user_id===userId}}" class="withdraw" data-id="{{comment.id}}" bindtap="withdraw">撤销</text></view></view><view wx:if="{{replies[item.id]}}" class="reply-chip" data-id="{{item.id}}" bindtap="cancelReply">回复 {{replies[item.id].name}}　×</view><view class="moment-comment-form"><input class="input" maxlength="200" placeholder="给朋友一点鼓励…" value="{{drafts[item.id] || ''}}" data-id="{{item.id}}" bindinput="draft"/><button data-id="{{item.id}}" bindtap="comment" disabled="{{sending[item.id]}}">↑</button></view></block>
+   <button wx:else class="detail-entry" data-id="{{item.id}}" bindtap="detail">查看详情与管理 ↗</button>
+  </view>
+  <button wx:if="{{hasMore}}" data-more="{{true}}" loading="{{busy}}" bindtap="load">再看看之前的练迹</button>
+ </block>
+</view>
+
+<account-menu visible="{{accountMenuOpen}}" user="{{menuUser}}" theme="{{theme}}" bind:close="closeAccountMenu" bind:select="accountMenuSelect"/>
