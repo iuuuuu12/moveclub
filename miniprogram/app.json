@@ -1,0 +1,71 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/checkin/checkin",
+    "pages/chat/chat",
+    "pages/profile/profile",
+    "pages/settings/settings",
+    "pages/rankings/rankings",
+    "pages/calendar/calendar",
+    "pages/auth/auth",
+    "pages/security/security",
+    "pages/feedback/feedback",
+    "pages/timeline/timeline",
+    "pages/companions/companions",
+    "pages/detail/detail",
+    "pages/conversation/conversation",
+    "pages/appearance/appearance",
+    "pages/admin/admin",
+    "pages/person/person",
+    "pages/wechat/wechat",
+    "pages/circles/circles",
+    "pages/circle/circle"
+  ],
+  "window": {
+    "navigationBarTitleText": "今天你练了嘛",
+    "navigationBarBackgroundColor": "#faf9f6",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f7f8f2"
+  },
+  "tabBar": {
+    "color": "#7a8178",
+    "selectedColor": "#547326",
+    "backgroundColor": "#faf9f6",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "assets/icons/house.png",
+        "selectedIconPath": "assets/icons/house-active.png"
+      },
+      {
+        "pagePath": "pages/timeline/timeline",
+        "text": "练迹",
+        "iconPath": "assets/icons/footprints.png",
+        "selectedIconPath": "assets/icons/footprints.png"
+      },
+      {
+        "pagePath": "pages/chat/chat",
+        "text": "消息",
+        "iconPath": "assets/icons/messages-square.png",
+        "selectedIconPath": "assets/icons/messages-square-active.png"
+      },
+      {
+        "pagePath": "pages/companions/companions",
+        "text": "搭子",
+        "iconPath": "assets/icons/companions.png",
+        "selectedIconPath": "assets/icons/companions-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/icons/user-round.png",
+        "selectedIconPath": "assets/icons/user-round-active.png"
+      }
+    ],
+    "custom": true
+  },
+  "usingComponents": {
+    "account-menu": "/components/account-menu/account-menu"
+  }
+}

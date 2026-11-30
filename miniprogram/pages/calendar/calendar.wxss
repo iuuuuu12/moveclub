@@ -1,0 +1,5 @@
+/* 共享视觉见 app.wxss */
+
+/* Put spacing inside the native scroll container to keep its viewport width. */
+.plan-sheet{padding:0;width:100%}
+.plan-sheet-content{padding:25rpx 40rpx calc(36rpx + env(safe-area-inset-bottom));box-sizing:border-box;width:100%}

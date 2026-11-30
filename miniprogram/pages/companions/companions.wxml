@@ -1,0 +1,64 @@
+<view class="wrap main-page theme-{{theme}}">
+<view class="brand-header"><view class="wordmark">move<text>club.</text></view><view class="header-actions"><button wx:if="{{logged}}" class="circle-entry" bindtap="openCircle">◎ {{circleName}} ⌄</button><button class="account-entry" bindtap="openAccount">{{logged?accountLabel:'立即登录'}}</button></view></view>
+<view class="title">搭子</view>
+<view wx:if="{{!logged}}" class="guest-invitation">
+<image class="guest-symbol" src="/assets/mascots/dumbbell.png" mode="aspectFit"/>
+<view class="section">登录后使用此功能</view>
+<view class="hint">登录后可添加好友、查找圈子和查看已加入的圈子。</view>
+<button class="btn" bindtap="login">立即登录</button>
+<button class="secondary-btn" bindtap="home">继续浏览首页</button>
+</view>
+<block wx:else>
+<view class="companion-actions">
+<button data-panel="search" bindtap="panel">＋ 添加好友</button>
+<button data-panel="requests" bindtap="panel">新的好友 {{incoming.length || ''}}</button>
+<button data-panel="circles" bindtap="panel">◎ 查找圈子</button>
+<button data-panel="create" bindtap="panel">＋ 创建圈子</button>
+</view>
+<view wx:if="{{activePanel}}" class="sheet-mask"><scroll-view scroll-y class="friend-sheet">
+<view class="row">
+<view class="section">{{activePanel==='friends'?'好友':activePanel==='search'?'添加好友':activePanel==='requests'?'新的好友':activePanel==='circles'?'加入圈子':'创建圈子'}}</view>
+<text class="send" bindtap="closePanel">关闭</text>
+</view>
+<view class="segmented"><button data-panel="friends" bindtap="panel" class="{{activePanel==='friends'?'selected':''}}">好友</button><button data-panel="search" bindtap="panel" class="{{activePanel==='search'?'selected':''}}">添加</button><button data-panel="requests" bindtap="panel" class="{{activePanel==='requests'?'selected':''}}">申请</button></view><block wx:if="{{activePanel==='friends'}}"><view wx:for="{{friends}}" wx:key="id" class="contact-row"><view class="contact-name" data-user="{{item.id}}" bindtap="openPerson">{{item.name}}</view><text class="send" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="chat">发消息</text><text class="send" data-id="{{item.id}}" bindtap="remove">移除</text></view><view wx:if="{{!friends.length}}" class="empty">暂无好友，先找一个运动搭子。</view></block><block wx:if="{{activePanel==='search'}}">
+<input class="input" placeholder="输入完整用户名" value="{{query}}" data-field="query" bindinput="field"/>
+<button class="btn" bindtap="search">搜索</button>
+<view wx:if="{{found}}" class="record">{{found.name}} · @{{found.username}}<button wx:if="{{found.relationship==='none'}}" bindtap="add" disabled="{{busy}}">申请好友</button>
+<view wx:else class="hint">{{found.relationship==='friend'?'已经是好友':'已有待处理申请'}}</view>
+</view>
+</block>
+<block wx:if="{{activePanel==='requests'}}">
+<view class="record" wx:for="{{incoming}}" wx:key="id">{{item.person.name}}<view class="toolbar">
+<button size="mini" data-id="{{item.id}}" data-action="accept" bindtap="respond" disabled="{{busy}}">接受</button>
+<button size="mini" data-id="{{item.id}}" data-action="decline" bindtap="respond" disabled="{{busy}}">拒绝</button>
+</view>
+</view>
+<view class="record" wx:for="{{outgoing}}" wx:key="id">已向 {{item.person.name}} 申请<button size="mini" data-id="{{item.id}}" data-action="cancel" bindtap="respond" disabled="{{busy}}">取消申请</button>
+</view>
+<view class="section">申请记录</view><view wx:for="{{recent}}" wx:key="id" class="record">{{item.person.name}} · {{item.status==='accepted'?'已接受':item.status==='declined'?'已拒绝':'已撤回'}}</view><view wx:if="{{!incoming.length && !outgoing.length}}" class="hint">暂无待处理申请</view>
+</block>
+</scroll-view></view>
+<view class="companion-filter"><view>好友与圈子</view><input class="input" placeholder="筛选好友或圈子" value="{{filter}}" bindinput="filter"/></view>
+<view class="section">我的好友</view>
+<view wx:if="{{!visibleFriends.length}}" class="empty">暂无好友，点击上方添加好友。</view>
+<view class="contact-row" wx:for="{{visibleFriends}}" wx:key="id">
+<view class="contact-avatar" data-user="{{item.user_id || item.id}}" bindtap="openPerson"><image wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill"/><text wx:else>{{item.initial}}</text></view>
+<view class="contact-name" data-id="{{item.id}}" data-user="{{item.id}}" bindtap="openPerson">{{item.name}}<view class="label">@{{item.username}}</view>
+</view>
+<view>
+<text class="send" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="chat">发消息</text>
+
+</view>
+</view>
+<view class="section">已加入的圈子</view>
+<view wx:if="{{!visibleCircles.length}}" class="empty">暂无圈子，可以加入或创建圈子。</view>
+<view class="contact-row" wx:for="{{visibleCircles}}" wx:key="id" data-id="{{item.id}}" bindtap="select">
+<view class="contact-avatar">◎</view>
+<view class="contact-name">{{item.name}}<view class="label">{{item.memberCount}} 位成员 {{item.status==='frozen'?'· 已冻结':''}}</view>
+</view>
+<button class="small-button" data-id="{{item.id}}" catchtap="info">资料</button>
+</view>
+</block>
+</view>
+
+<account-menu visible="{{accountMenuOpen}}" user="{{menuUser}}" theme="{{theme}}" bind:close="closeAccountMenu" bind:select="accountMenuSelect"/>

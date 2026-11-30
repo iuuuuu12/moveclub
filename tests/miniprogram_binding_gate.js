@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+let page,nav=[];const data={token:'old',circleId:'test-circle'};
+const wx={setStorageSync:(k,v)=>data[k]=v,removeStorageSync:k=>delete data[k],reLaunch:x=>nav.push(['reLaunch',x.url]),switchTab:x=>nav.push(['switchTab',x.url])};
+const api={clearSession(){for(const k of ['token','user','circleId','preferences'])delete data[k]},request:async()=>({}),error(){}};
+vm.runInNewContext(fs.readFileSync('miniprogram/pages/auth/auth.js','utf8'),{wx,require:n=>n.endsWith('/api')?api:c=>page=c});
+page.setData=d=>Object.assign(page.data,d);
+page.commit({token:'live-token',user:{id:'live-admin',theme:'light',language:'zh'},wechatRequired:true});
+assert.equal(data.token,'live-token');assert.equal(data.circleId,undefined);assert.equal(nav[0][0],'reLaunch');assert.equal(nav[0][1],'/pages/wechat/wechat');assert.equal(page.data.password,'');
+page.commit({token:'bound-token',user:{id:'live-admin',theme:'light',language:'zh'}});assert.equal(nav[1][0],'switchTab');assert.equal(nav[1][1],'/pages/home/home');
+console.log('PASS: unbound login enters binding without old circle context; bound login enters home.');

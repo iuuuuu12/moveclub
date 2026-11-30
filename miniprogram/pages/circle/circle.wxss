@@ -1,0 +1,1 @@
+.invite-code{padding:26rpx;background:#e9efdf;border-radius:20rpx;font-size:30rpx;word-break:break-all}.moderation-item{border-bottom:1rpx solid #dce1d7;padding:24rpx 0;font-size:26rpx}.theme-dark .invite-code{background:#35472b}

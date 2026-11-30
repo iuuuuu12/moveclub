@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const local='http://127.0.0.1:8790',cloud='https://test.example.com';
+const data={token:'local-secret',user:{id:'local-user'},circleId:'local-circle',preferences:{theme:'dark'}};
+const wx={getStorageSync:k=>data[k],setStorageSync:(k,v)=>data[k]=v,removeStorageSync:k=>delete data[k]};
+const ctx={wx,module:{exports:{}}};vm.runInNewContext(fs.readFileSync('miniprogram/utils/environment.js','utf8'),ctx);const activate=ctx.module.exports.activate;
+activate(cloud);assert.equal(data.token,undefined);assert.equal(data.user,undefined);assert.equal(data.circleId,undefined);assert.equal(data.backendSessions[local].token,'local-secret');
+data.token='cloud-secret';data.user={id:'cloud-user'};activate(local);assert.equal(data.token,'local-secret');assert.equal(data.user.id,'local-user');assert.equal(data.circleId,'local-circle');
+activate(cloud);assert.equal(data.token,'cloud-secret');assert.equal(data.user.id,'cloud-user');assert.equal(data.circleId,undefined);
+delete data.token;delete data.user;activate(local);activate(cloud);assert.equal(data.token,undefined);assert.equal(data.user,undefined);activate(cloud);assert.equal(data.token,undefined);
+console.log('PASS: backend changes isolate credentials and circles, preserve local session, and do not revive logged-out cloud sessions.');

@@ -1,0 +1,9 @@
+/* 全局视觉规范见 app.wxss */
+
+.profile-card-native{position:relative;overflow:hidden;padding-bottom:105rpx}.profile-cover-photo{position:absolute;max-width:none;z-index:0}.profile-card-native>view,.profile-card-native>button{position:relative;z-index:1}.profile-cover-edit{position:absolute!important;bottom:22rpx;right:22rpx;margin:0;background:#fffffff0;color:#203527;border-radius:40rpx;font-size:22rpx;line-height:60rpx}.profile-cover-photo~.profile-photo,.profile-cover-photo~.section,.profile-cover-photo~.stats,.profile-cover-photo~.hint{position:relative;z-index:1}
+
+.profile-card-native>.profile-cover-shade{position:absolute;inset:0;background:linear-gradient(180deg,#faf9f620,#faf9f6ed);z-index:0;pointer-events:none}.profile-cover-photo~.stats .number,.profile-cover-photo~.section{color:#243127}.profile-cover-photo~.stats .label,.profile-cover-photo~.hint{color:#53634f}
+
+.profile-card-native{padding-top:40rpx;padding-bottom:130rpx}.profile-settings{display:table;margin:20rpx auto}.record{display:flex;gap:22rpx;padding:28rpx 0;border-bottom:1rpx solid #e4e6dc}.record-mark{width:46rpx;height:46rpx;border-radius:50%;background:#e4eccf;text-align:center;line-height:46rpx;color:#587440;flex-shrink:0}.record-copy{flex:1;min-width:0;font-size:27rpx}.record-note{font-size:25rpx;line-height:1.6;margin-top:12rpx}.record-minutes{text-align:right;font-size:34rpx}.record-copy .hint,.record-minutes .hint{font-size:22rpx;margin-top:6rpx}
+
+.profile-links{gap:0}.profile-links>view{border:0;border-bottom:1rpx solid #d6dcd2;border-radius:0;background:transparent;padding:32rpx 12rpx;font-size:29rpx;min-height:80rpx}.theme-dark .profile-links>view{background:transparent}

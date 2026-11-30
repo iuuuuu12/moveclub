@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>管理后台 · 今天你练了嘛</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <main id="login-page" class="login-page" hidden>
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="brand">
+        <span class="brand-mark"><img src="/assets/icons/dumbbell.svg" alt=""></span>
+        <span>今天你练了嘛</span>
+      </div>
+      <h1 id="login-title">管理员登录</h1>
+      <p class="muted" id="login-description">使用现有管理员账号进入管理后台。</p>
+      <form id="login-form">
+        <label>用户名<input name="username" autocomplete="username" maxlength="32" required></label>
+        <label id="recovery-field" hidden>恢复码<input name="recoveryCode" autocomplete="off" maxlength="100" disabled></label>
+        <label><span id="login-password-label">密码</span><input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <label id="confirmation-field" hidden>确认新密码<input name="confirmation" type="password" autocomplete="new-password" maxlength="128" disabled></label>
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+        <button class="button primary" id="login-submit" type="submit">登录</button>
+      </form>
+      <div class="login-links">
+        <a href="/">返回运动网站</a>
+        <button type="button" class="text-button" id="toggle-recovery">找回密码</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark"><img src="/assets/icons/dumbbell.svg" alt=""></span>
+        <span>今天你练了嘛<small>管理后台</small></span>
+      </div>
+      <nav id="navigation" aria-label="后台功能">
+        <button type="button" data-section="users" aria-current="page"><img src="/assets/icons/user-round.svg" alt="">用户管理</button>
+        <button type="button" data-section="circles"><img src="/assets/icons/companions.svg" alt="">圈子管理</button>
+        <button type="button" data-section="feedback"><img src="/assets/icons/messages-square.svg" alt="">用户反馈</button>
+        <button type="button" data-section="audit"><img src="/assets/icons/timer.svg" alt="">操作记录</button>
+        <button type="button" data-section="security"><img src="/assets/icons/target.svg" alt="">账号安全</button>
+      </nav>
+    </aside>
+    <div class="workspace-body">
+      <header class="topbar">
+        <span>管理后台</span>
+        <div class="account">
+          <span class="account-mark" id="account-mark" aria-hidden="true"></span>
+          <span id="operator-name"></span>
+          <button type="button" class="button secondary" id="sign-out">退出登录</button>
+        </div>
+      </header>
+      <main class="main-content" aria-labelledby="section-title">
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div class="page-heading">
+          <div>
+            <h1 id="section-title" tabindex="-1">用户管理</h1>
+            <p id="section-description" class="muted"></p>
+          </div>
+          <button type="button" class="button secondary" id="refresh"><img src="/assets/icons/refresh-cw.svg" alt="">刷新</button>
+        </div>
+        <div id="content" aria-busy="false"></div>
+      </main>
+    </div>
+  </div>
+
+  <template id="list-tools">
+    <div class="list-tools">
+      <label><span class="visually-hidden">搜索</span><input type="search" placeholder="搜索"></label>
+      <label><span class="visually-hidden">筛选状态</span><select><option value="">全部状态</option></select></label>
+      <small class="results" role="status"></small>
+    </div>
+  </template>
+
+  <dialog id="action-dialog" aria-labelledby="action-title">
+    <form id="action-form">
+      <h2 id="action-title"></h2>
+      <p id="action-description" class="muted"></p>
+      <label id="action-password-field" hidden>管理员当前密码<input name="currentPassword" type="password" autocomplete="current-password" maxlength="128" disabled></label>
+      <p class="form-error" id="action-error" role="alert" hidden></p>
+      <div class="dialog-buttons">
+        <button class="button secondary" type="button" data-close="action-dialog">取消</button>
+        <button class="button primary" type="submit" id="action-submit">确认</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="recovery-dialog" aria-labelledby="recovery-title">
+    <h2 id="recovery-title">保存新的恢复码</h2>
+    <p class="muted">需要重置密码时可以使用这个恢复码。关闭后将无法再次查看。</p>
+    <code id="recovery-value"></code>
+    <div class="dialog-buttons">
+      <button type="button" class="button secondary" id="copy-recovery">复制</button>
+      <button type="button" class="button primary" data-close="recovery-dialog">我已保存</button>
+    </div>
+  </dialog>
+
+  <dialog id="photo-dialog" aria-labelledby="photo-title">
+    <div class="dialog-heading">
+      <h2 id="photo-title">训练照片</h2>
+      <button type="button" class="button secondary" data-close="photo-dialog">关闭</button>
+    </div>
+    <p class="muted" id="photo-status" role="status"></p>
+    <img id="photo-preview" alt="圈子打卡照片" hidden>
+  </dialog>
+  <p id="startup" class="startup" role="status">正在打开管理后台…</p>
+</body>
+</html>

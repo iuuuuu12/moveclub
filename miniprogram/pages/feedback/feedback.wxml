@@ -1,0 +1,7 @@
+<view class="wrap theme-{{theme}}">
+<view class="eyebrow">A BETTER LITTLE CLUB</view>
+<view class="title">意见反馈</view>
+<textarea class="input" maxlength="1000" value="{{text}}" bindinput="input" placeholder="{{language==='en'?'Describe the issue or a feature you would like…':'描述遇到的问题、步骤或期待的功能…'}}"/>
+<view class="hint">{{language==='en'?'Only administrators can read feedback. Do not include passwords, recovery codes or sensitive information.':'反馈仅管理员可见。请勿填写密码、恢复码或敏感个人信息。'}}</view>
+<button class="btn" bindtap="send" loading="{{busy}}" disabled="{{busy}}">{{language==='en'?'Send feedback':'提交反馈'}}</button>
+</view>

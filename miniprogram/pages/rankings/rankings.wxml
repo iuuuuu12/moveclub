@@ -1,0 +1,23 @@
+<view class="wrap theme-{{theme}}">
+<view class="eyebrow">CHEER FOR EVERY LITTLE WIN</view>
+<view class="title">排行榜</view>
+<view class="rank-hero">
+<image src="/assets/icons/trophy.png"/>
+<view class="hint">{{t.s72}}</view>
+</view>
+<view class="segmented">
+<button class="{{mode==='streak'?'selected':''}}" data-mode="streak" bindtap="choose">{{t.s73}}</button>
+<button class="{{mode==='today'?'selected':''}}" data-mode="today" bindtap="choose">{{t.s74}}</button>
+</view>
+<view wx:if="{{mode==='streak'}}" class="hint">{{t.s75}}</view>
+<view wx:else class="hint">{{t.s76}}</view>
+<view wx:if="{{!rows.length}}" class="empty">{{t.s77}}</view>
+<view wx:for="{{rows}}" wx:key="id" class="rank-row">
+<view class="rank-position">{{item.rank}}</view>
+<view class="rank-avatar" data-user="{{item.id}}" bindtap="openPerson"><image wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill"/><text wx:else>{{item.initial}}</text></view><text class="rank-name" data-user="{{item.id}}" bindtap="openPerson">{{item.name}}</text>
+<view class="rank-value">{{item.score}} <text wx:if="{{mode==='streak'}}">{{t.s20}}</text>
+<text wx:else>{{t.s22}}</text>
+</view>
+</view>
+<view class="hint">{{t.s78}}</view>
+</view>

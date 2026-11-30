@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict');const api=require('../miniprogram/utils/api');api.photo=async()=>'/local-test.png';
+global.wx={getWindowInfo:()=>({windowWidth:375}),getImageInfo:o=>o.success({width:1200,height:800})};
+const cover=require('../miniprogram/utils/appearance');
+(async()=>{const a=await cover.render({photo:'test',x:0,y:0,zoom:1},{width:300,height:200});assert.equal(a.coverImageStyle,'width:300px;height:200px;left:0px;top:0px');const b=await cover.render({photo:'test',x:100,y:100,zoom:2},{width:300,height:200});assert.equal(b.coverImageStyle,'width:600px;height:400px;left:-300px;top:-200px');const c=await cover.render({preset:7});assert.equal(c.coverDark,true);assert.ok(!c.coverPhoto);assert.ok(c.coverStyle.includes('#243b64'));console.log('PASS: shared cover palettes and cover-fit crop coordinates, zoom, and dark text variant.');})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,53 @@
+name: moveclub-local
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: moveclub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/local.py init first}
+    volumes:
+      - moveclub_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d moveclub']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  rest:
+    image: postgrest/postgrest:v14.0
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${REST_DB_PASSWORD}@db:5432/moveclub
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${REST_JWT_SECRET}
+      PGRST_SERVER_HOST: 0.0.0.0
+    ports:
+      - '127.0.0.1:18791:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  app:
+    build: .
+    command: [gunicorn, --chdir, server, --bind, '0.0.0.0:8080', --workers, '1', --threads, '4', --reload, --timeout, '60', --access-logfile, /dev/null, 'wsgi:application']
+    volumes:
+      - ./server:/app/server:ro
+      - ./web:/app/web:ro
+    environment:
+      FIT_LOCAL_DEV: '1'
+      FIT_BACKEND: postgrest
+      FIT_WECHAT_LOGIN_ENABLED: ${FIT_WECHAT_LOGIN_ENABLED:-0}
+      FIT_WECHAT_APPID: ${FIT_WECHAT_APPID:-}
+      FIT_WECHAT_SECRET: ${FIT_WECHAT_SECRET:-}
+      FIT_POSTGREST_URL: http://rest:3000
+      FIT_POSTGREST_TOKEN: ${FIT_POSTGREST_TOKEN}
+      FIT_ORIGIN: http://127.0.0.1:8790
+      FIT_SECURE_COOKIE: '0'
+      PORT: '8080'
+    ports:
+      - '127.0.0.1:8790:8080'
+    depends_on:
+      - rest
+    restart: unless-stopped
+volumes:
+  moveclub_pg:

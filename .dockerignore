@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+**/__pycache__
+**/*.pyc
+server/data
+miniprogram
+sources
+docs
+tests
+.env*
+.local
+**/*.db

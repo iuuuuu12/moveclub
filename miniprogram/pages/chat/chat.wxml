@@ -1,0 +1,14 @@
+<view class="wrap main-page theme-{{theme}}">
+<view class="brand-header"><view class="wordmark">move<text>club.</text></view><view class="header-actions"><button wx:if="{{logged}}" class="circle-entry" bindtap="openCircle">◎ {{circleName}} ⌄</button><button class="account-entry" bindtap="openAccount">{{logged?accountLabel:'立即登录'}}</button></view></view>
+<view class="title">消息</view>
+<view wx:if="{{!logged}}" class="guest-invitation">
+<image class="guest-symbol" src="/assets/mascots/dumbbell.png" mode="aspectFit"/>
+<view class="section">登录后使用此功能</view>
+<view class="hint">登录后可查看消息、点赞回复和圈子聊天。</view>
+<button class="btn" bindtap="login">立即登录</button>
+<button class="secondary-btn" bindtap="home">继续浏览首页</button>
+</view>
+<block wx:else>
+<button class="activity-entry" bindtap="activity">♡ 互动通知 <text wx:if="{{unread}}" class="unread">{{unread}}</text></button><view class="conversation-row" wx:for="{{sessions}}" wx:key="id" data-type="{{item.type}}" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="open"><view class="conversation-avatar"><text wx:if="{{item.type==='circle'}}">◎</text><image wx:elif="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill"/><text wx:else>{{item.initial}}</text></view><view class="conversation-copy"><view class="conversation-top"><text class="conversation-name">{{item.name}}</text><text class="conversation-time">{{item.timeLabel}}</text></view><view class="conversation-preview">{{item.lastMessage || '暂无消息，打个招呼吧'}}</view><view class="session-kind">{{item.type==='circle'?'训练圈 · '+item.memberCount:'好友私聊'}}</view></view><text wx:if="{{item.unread}}" class="unread">{{item.unread}}</text></view><view wx:if="{{!sessions.length}}" class="empty">还没有会话，先加入圈子或添加好友。</view><view wx:if="{{activityOpen}}" class="sheet-mask"><scroll-view scroll-y class="activity-sheet"><view class="row"><view class="section">互动通知</view><text class="send" bindtap="closeActivity">关闭</text></view><view wx:for="{{notifications}}" wx:key="id" data-id="{{item.id}}" bindtap="notice" class="notification-row"><view class="conversation-avatar">{{item.kind==='like'?'♡':'↩'}}</view><view class="conversation-copy"><view>{{item.name}}</view><view class="hint">{{item.kind==='like'?'赞了你的动态':item.kind==='reply'?'回复了你的评论':'评论了你的动态'}}</view><view class="conversation-preview">{{item.preview}}</view><view class="conversation-time">{{item.timeLabel}}</view></view></view><view wx:if="{{!notifications.length}}" class="empty">暂无互动通知</view></scroll-view></view></block></view>
+
+<account-menu visible="{{accountMenuOpen}}" user="{{menuUser}}" theme="{{theme}}" bind:close="closeAccountMenu" bind:select="accountMenuSelect"/>

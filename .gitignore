@@ -1,0 +1,39 @@
+server/data/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+project.private.config.json
+
+# Credentials and local runtime configuration
+.env.*
+!.env.example
+runtime.json
+*.pem
+*.key
+private/
+.codex/
+.venv/
+venv/
+node_modules/
+
+# User data, backups and machine artifacts
+*.db
+*.db-*
+*.sqlite*
+*.zip
+*.log
+uploads/
+backups/
+
+# Verification screenshots can contain private user/account information
+/docs/**/*.png
+/docs/**/*.jpg
+/docs/**/*.jpeg
+
+# Unrelated historical migration kept locally only
+/cloudbase/migrations/20260924150819_redeem_order_flow.sql
+
+# Local database exports and credentials
+.local/
+*.dump

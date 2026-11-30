@@ -1,0 +1,41 @@
+<view class="wrap theme-{{theme}}">
+<view class="eyebrow">YOUR EVERYDAY MOVE CLUB</view>
+<block wx:if="{{code}}">
+<view class="title">{{language==='en'?'Save your recovery code':'请保存你的恢复码'}}</view>
+<view class="hint">{{language==='en'?'Shown once. Use with your username to recover your account. Never share it.':'只显示一次。忘记密码时凭用户名和恢复码找回账号，请勿分享。'}}</view>
+<view class="recovery-code" user-select>{{code}}</view>
+<button class="secondary-btn" bindtap="copy">{{language==='en'?'Copy recovery code':'复制恢复码'}}</button>
+<checkbox-group bindchange="saved">
+<label>
+<checkbox value="saved" checked="{{saved}}"/>{{language==='en'?'I saved this code securely':'我已安全保存恢复码'}}</label>
+</checkbox-group>
+<button class="btn" bindtap="finish" disabled="{{!saved}}">{{language==='en'?'Saved. Continue':'保存好了，继续'}}</button>
+</block>
+<block wx:else>
+<view class="title">{{mode==='recover'?(language==='en'?'Recover account':'找回你的账号'):mode==='bind'?(language==='en'?'Keep your progress':'绑定账号，留住进步'):language==='en'?'Let’s move together':(mode==='register'?'注册':'登录')}}</view>
+<view class="hint">{{language==='en'?'Sign in on any device. Nicknames can change; usernames are for signing in.':'账号可跨设备登录，昵称可以修改，用户名用于登录。'}}</view>
+<view wx:if="{{mode!=='bind'&&mode!=='recover'}}" class="settings-choices">
+<button data-mode="login" bindtap="change" class="{{mode==='login'?'chosen':''}}">{{language==='en'?'Sign in':'登录'}}</button>
+<button data-mode="register" bindtap="change" class="{{mode==='register'?'chosen':''}}">{{language==='en'?'Create account':'注册'}}</button>
+</view>
+<block wx:if="{{mode==='login' && wechatReady}}">
+<button class="btn" bindtap="wechatLogin" loading="{{busy}}" disabled="{{busy}}">微信快捷登录</button>
+<view class="hint">首次使用会创建账号。已有运动记录？请先用原账号登录，再从右上角账号菜单进入“个人设置 → 微信绑定”。</view>
+<view class="section">原账号登录</view>
+</block>
+<view class="form-label">{{language==='en'?'Username':'用户名（3–32 位字母、数字或下划线）'}}</view>
+<input class="input" placeholder="{{language==='en'?'Username':'填写用户名'}}" value="{{account}}" data-field="account" bindinput="field" maxlength="32"/>
+<block wx:if="{{mode==='register'}}">
+<input class="input" placeholder="{{language==='en'?'Nickname':'昵称'}}" value="{{name}}" data-field="name" bindinput="field" maxlength="16"/>
+<input class="input" placeholder="{{language==='en'?'Invitation code':'邀请码'}}" value="{{invite}}" data-field="invite" bindinput="field"/>
+</block>
+<input wx:if="{{mode==='recover'}}" class="input" placeholder="{{language==='en'?'Saved recovery code':'注册时保存的恢复码'}}" value="{{recovery}}" data-field="recovery" bindinput="field" maxlength="100"/>
+<view class="form-label">{{language==='en'?'Password (8–128 characters)':'密码（8–128 个字符）'}}</view>
+<input class="input" password placeholder="{{language==='en'?'Password':'密码'}}" value="{{password}}" data-field="password" bindinput="field" maxlength="128"/>
+<input wx:if="{{mode!=='login'}}" class="input" password placeholder="{{language==='en'?'Confirm password':'再次输入密码'}}" value="{{confirm}}" data-field="confirm" bindinput="field" maxlength="128"/>
+<button class="btn" bindtap="submit" loading="{{busy}}" disabled="{{busy}}">{{mode==='login'?(language==='en'?'Sign in':'登录并继续'):mode==='recover'?(language==='en'?'Reset password':'重置密码'):mode==='bind'?(language==='en'?'Bind account':'绑定账号'):language==='en'?'Create account':'注册账号'}}</button>
+<view class="hint" data-mode="{{mode==='recover'?'login':'recover'}}" bindtap="change">{{mode==='recover'?(language==='en'?'Back to sign in':'返回登录'):language==='en'?'Forgot password?':'忘记密码？'}}</view>
+<view wx:if="{{mode==='bind'}}" class="hint">{{language==='en'?'Existing records and plans are preserved.':'绑定后保留已有打卡、照片和私人训练计划。'}}</view>
+<view wx:if="{{mode==='recover'}}" class="hint">{{language==='en'?'Email/SMS recovery is not connected. Keep any signed-in device if you lost your code.':'目前未接短信或邮件找回。若恢复码丢失，请保留现有登录设备并联系管理员核验。'}}</view>
+</block>
+</view>

@@ -1,0 +1,130 @@
+<view class="wrap main-page theme-{{theme}}">
+<view class="brand-header"><view class="wordmark">move<text>club.</text></view><view class="header-actions"><button wx:if="{{logged}}" class="circle-entry" bindtap="openCircle">◎ {{circleName}} ⌄</button><button class="account-entry" bindtap="openAccount">{{logged?accountLabel:'立即登录'}}</button></view></view>
+<view class="home-greeting">今天你练了嘛<text>？</text>
+</view>
+<view class="web-hero {{heroDark?'hero-dark':''}}" style="background:{{heroBackground}}">
+<view class="row">
+<text class="hero-tag">今日份好状态</text>
+<button size="mini" class="hero-next" bindtap="rotateHero">换一句</button>
+</view>
+<view class="web-hero-copy">
+<view class="web-hero-title">{{heroQuote}}</view>
+<image class="hero-mascot" src="/assets/mascots/{{heroMascot || 'shoe'}}.png" mode="aspectFit"/>
+</view>
+<view class="hero-caption">记录今天的运动，和搭子分享进步。</view>
+<button class="btn hero-cta" bindtap="checkin">
+<image class="mi" src="/assets/icons/camera.png"/>
+<text>打卡</text>
+<text class="cta-arrow">↗</text>
+</button>
+</view>
+<view wx:if="{{logged}}" class="stats">
+<view>
+<view class="number">{{me.streak || 0}}<text> 天</text>
+</view>
+<view class="label">连续打卡</view>
+</view>
+<view>
+<view class="number">{{me.minutes || 0}}<text> 分钟</text>
+</view>
+<view class="label">累计运动</view>
+</view>
+<view>
+<view class="number">{{me.days || 0}}<text> 天</text>
+</view>
+<view class="label">打卡天数</view>
+</view>
+</view>
+<view class="week-card">
+<view class="row">
+<view class="week-title">运动日历</view>
+<text class="send" bindtap="editGoal">{{logged?'目标 '+goal+' 天 ›':'登录后查看'}}</text>
+</view>
+<view class="week-days">
+<view wx:for="{{weekDays}}" wx:key="key" class="week-day {{item.today?'today':''}} {{item.done?'done':''}}" data-day="{{item.key}}" bindtap="selectPlanDay">
+<text>{{item.label}}</text>
+<view class="date">{{item.done?'✓':item.date}}</view>
+</view>
+</view>
+<view class="hint">{{logged?'本周已出勤 '+weekCount+' / '+goal+' 天':'登录后查看运动日历和训练计划'}}</view>
+<view wx:if="{{logged}}" class="progress-track">
+<view style="width:{{goalPercent}}%"/>
+</view>
+<view class="plan-preview" wx:for="{{visiblePlans}}" wx:key="id" data-id="{{item.id}}" data-day="{{item.day}}" bindtap="editHomePlan">
+<view>{{item.day}} · {{item.kind}}</view>
+<view class="hint">{{item.minutes}} 分钟 · {{item.done?'已完成':'待开始'}} {{item.note}}</view>
+</view>
+<view wx:if="{{logged && !visiblePlans.length}}" class="hint">本周还没有计划，先安排一次运动。</view><view wx:if="{{logged}}" class="row plan-actions">
+<text class="send" bindtap="allWeekPlans">本周全部计划</text>
+<text class="send" bindtap="addHomePlan">＋ 添加计划</text>
+</view>
+<view class="hint">轻点日期查看当天计划，点击计划可编辑</view>
+</view>
+<view class="section">运动工具</view>
+<view class="play-grid">
+<view class="play-card lottery" bindtap="lottery">
+<view class="row">
+<image class="mi" src="/assets/icons/shuffle.png"/>
+<text>↗</text>
+</view>
+<view class="play-title">随机运动</view>
+<view class="play-sub">摇一个运动灵感</view>
+<view class="question">?</view>
+</view>
+<view class="play-card rest" bindtap="openTimer">
+<view class="row">
+<image class="mi" src="/assets/icons/timer.png"/>
+<text>↗</text>
+</view>
+<view class="play-title">休息计时</view>
+<view class="play-sub">你的组间休息搭子</view>
+<view class="timer-digits">{{timerLabel}}</view>
+</view>
+</view>
+<view class="rank-mini" bindtap="rankings">
+<image class="mi" src="/assets/icons/trophy.png"/>
+<view>
+<view>排行榜</view>
+<view class="label">连续打卡榜 · 今日运动榜</view>
+</view>
+<text>↗</text>
+</view>
+<view class="row">
+<view class="section">好友动态</view>
+<text class="send" bindtap="timeline">更多练迹 ↗</text>
+</view>
+<view wx:if="{{!logged}}" class="guest-invitation compact">
+<image class="guest-symbol" src="/assets/mascots/kettlebell.png" mode="aspectFit"/>
+<view class="section">登录后查看好友动态</view>
+<view class="hint">添加好友、加入圈子，分享每一次进步。</view>
+<button class="btn" bindtap="login">立即登录</button>
+</view>
+<block wx:else>
+<view wx:if="{{!posts.length}}" class="empty">当前圈子还没有动态，记录今天的第一练。</view><view class="home-moment" wx:for="{{posts}}" wx:key="id" data-id="{{item.id}}" bindtap="preview"><image class="home-moment-image" src="{{item.photoUrl}}" mode="aspectFill"/><view class="home-moment-copy"><view class="home-moment-person">{{item.name}}<text>{{item.day}}</text></view><view class="home-moment-note">{{item.note || '今天也为自己动了一点。'}}</view><view class="home-moment-kind">{{item.kind}} · {{item.minutes}} 分钟</view><view class="home-reactions">♡ {{item.likes}}　↩ {{item.comments.length}}</view></view><text>↗</text></view></block>
+<view class="buddy-banner" bindtap="messages">
+<view>一个人很酷，一起练更有劲。</view>
+<view class="hint">去圈子聊两句，约好下一练 ↗</view>
+</view>
+<view class="page-footer">一点点，也算数。</view>
+<view wx:if="{{timerOpen}}" class="sheet-mask">
+<view class="timer-sheet">
+<view class="row">
+<view class="week-title">休息计时</view>
+<text bindtap="closeTimer">关闭</text>
+</view>
+<view class="timer-large">{{timerLabel}}</view>
+<view class="hint">{{timerRunning?'慢慢呼吸，下一组会更有劲':'给下一组攒点能量'}}</view>
+<view class="toolbar">
+<button size="mini" data-seconds="30" bindtap="chooseSeconds">30 秒</button>
+<button size="mini" data-seconds="60" bindtap="chooseSeconds">60 秒</button>
+<button size="mini" data-seconds="90" bindtap="chooseSeconds">90 秒</button>
+</view>
+<view class="row">
+<button class="btn" bindtap="resetTimer">重置</button>
+<button class="btn" bindtap="toggleTimer">{{timerRunning?'暂停':'开始休息'}}</button>
+</view>
+</view>
+</view>
+<view wx:if="{{goalOpen || lotteryOpen}}" class="sheet-mask"><view class="timer-sheet"><view class="row"><view class="section">{{goalOpen?'每周运动目标':'随机运动'}}</view><text bindtap="closeTool">关闭</text></view><block wx:if="{{goalOpen}}"><view class="hint">给自己一个刚刚好的目标，随时调整。</view><view class="duration-presets"><button wx:for="{{[2,3,4,5,7]}}" wx:key="*this" data-goal="{{item}}" bindtap="goalPick" class="{{goalDraft===item?'selected':''}}">{{item}} 天</button></view><button class="btn" bindtap="saveGoal">保存</button></block><block wx:else><view class="lottery-result">{{lotteryKind}}</view><view class="hint">只是灵感，按自身情况选择。</view><view class="row"><button class="secondary-btn" bindtap="lottery">换一个</button><button class="btn" bindtap="useWorkout">就练这个 ↗</button></view></block></view></view></view>
+
+<account-menu visible="{{accountMenuOpen}}" user="{{menuUser}}" theme="{{theme}}" bind:close="closeAccountMenu" bind:select="accountMenuSelect"/>

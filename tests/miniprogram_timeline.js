@@ -1,0 +1,5 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');let page,resolve;const storage={token:'test',circleId:'circle_a',user:{name:'测试用户',username:'qa'}};
+const api={request:()=>new Promise(r=>resolve=r),withPhotos:async p=>p,error:e=>{throw e}};
+vm.runInNewContext(fs.readFileSync('miniprogram/pages/timeline/timeline.js','utf8'),{require:p=>p.endsWith('/api')?api:p.endsWith('/page')?c=>page=c:{},wx:{getStorageSync:k=>storage[k]},Date});
+page.data={...page.data};page.setData=function(x){Object.assign(this.data,x)};
+(async()=>{page.epoch=1;const pending=page.load();page.epoch=2;page.data.posts=[];resolve([{id:1,name:'旧圈子内容',created:'2026-10-16T00:00:00Z'}]);await pending;assert.equal(page.data.posts.length,0);page.loading=false;const good=page.load();resolve([{id:2,name:'测试用户',created:'2026-10-16T00:00:00Z',likes:2,comments:[]}]);await good;assert.equal(page.data.posts[0].timeLabel,'10-16 08:00');assert.equal(page.data.posts[0].likes,2);console.log('PASS: stale timeline scope response ignored; Shanghai time and reaction data preserved.');})().catch(e=>{console.error(e);process.exitCode=1});
