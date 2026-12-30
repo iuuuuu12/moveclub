@@ -22,7 +22,11 @@ const homePlans=document.createElement('section');homePlans.id='homePlans';homeP
 Object.assign(translations,{'本周计划':'This week’s plans','查看日历':'View calendar','添加计划':'Add plan','查看本周全部':'Show full week','本周还没有计划，先安排一次运动。':'No plans this week. Plan your next workout.','当天没有计划，可以添加一次运动。':'No plans that day. Add a workout.'});
 function renderHomePlans(){if(!$('homePlans'))return;if(!token){homePlans.hidden=true;homePlans.replaceChildren();return}homePlans.hidden=false;const dates=weekDates();if(homePlanDate&&!dates.includes(homePlanDate))homePlanDate=null;const rows=weekPlanRows.filter(p=>dates.includes(p.day)&&(!homePlanDate||p.day===homePlanDate)).sort((a,b)=>a.day.localeCompare(b.day)||a.id-b.id);homePlans.innerHTML=`<div class="home-plans-heading"><h3>${homePlanDate?esc(homePlanDate.slice(5).replace('-',' / '))+' '+tr('的计划'):tr('本周计划')}</h3><button class="text-button" data-home-calendar>${tr('查看日历')} ↗</button></div><div class="home-plan-list">${rows.length?rows.map(p=>`<button class="home-plan-row ${p.done?'is-done':''}" data-home-plan="${p.id}"><span class="home-plan-date">${esc(p.day.slice(5).replace('-','/'))}</span><span class="home-plan-copy"><b class="user-content">${esc(p.kind)} · ${p.minutes} ${tr('分钟')}</b>${p.note?`<span class="user-content">${esc(p.note)}</span>`:''}<small>${tr(p.done?'已完成':'待开始')} · ${tr('点击编辑')}</small></span><span aria-hidden="true">↗</span></button>`).join(''):`<p class="home-plan-empty">${tr(homePlanDate?'当天没有计划，可以添加一次运动。':'本周还没有计划，先安排一次运动。')}</p>`}</div><div class="home-plan-tools"><button class="secondary" data-home-add>＋ ${tr('添加计划')}</button>${homePlanDate?`<button class="text-button" data-home-all>${tr('查看本周全部')}</button>`:''}</div>`}
 $('weekDays').onclick=e=>{const b=e.target.closest('[data-week-plan]');if(!b)return;homePlanDate=b.dataset.weekPlan;renderWeek(weekRecords)};
-homePlans.onclick=e=>{if(!token)return showAuth('login');const row=e.target.closest('[data-home-plan]');if(row)return showPlan(weekPlanRows.find(p=>p.id===Number(row.dataset.homePlan)));if(e.target.closest('[data-home-all]')){homePlanDate=null;return renderWeek(weekRecords)}if(e.target.closest('[data-home-add]')){selectedDate=homePlanDate||dateKey(new Date());return showPlan()}if(e.target.closest('[data-home-calendar]')){selectedDate=homePlanDate||dateKey(new Date());monthCursor=new Date(selectedDate+'T12:00:00+08:00');tab('calendar')}};
+function addHomePlan(){
+  selectedDate=homePlanDate||dateKey(new Date());
+  showPlan();
+}
+homePlans.onclick=e=>{if(!token)return showAuth('login');const row=e.target.closest('[data-home-plan]');if(row)return showPlan(weekPlanRows.find(p=>p.id===Number(row.dataset.homePlan)));if(e.target.closest('[data-home-all]')){homePlanDate=null;return renderWeek(weekRecords)}if(e.target.closest('[data-home-add]'))return addHomePlan();if(e.target.closest('[data-home-calendar]')){selectedDate=homePlanDate||dateKey(new Date());monthCursor=new Date(selectedDate+'T12:00:00+08:00');tab('calendar')}};
 const weekHint=document.createElement('p');weekHint.className='week-plan-hint';weekHint.textContent=tr('轻点日期查看当天计划，点击计划可编辑');document.querySelector('.week-card').appendChild(weekHint);
 const loadCalendarBeforeHomePlans=loadCalendar;loadCalendar=async function(){await loadCalendarBeforeHomePlans();await refreshWeekPlans()};
 const savePlanBeforeExperience=$('planForm').onsubmit;$('planForm').onsubmit=async e=>{await savePlanBeforeExperience(e);refreshWeekPlans()};
@@ -42,3 +46,199 @@ const tabBeforeExperience=tab;tab=function(name){closeAccountMenu();tabBeforeExp
 paintActivities();paintPreferenceChoices();renderWeek([]);
 
 for(const id of ['duration','planMinutes']){const group=document.createElement('span');group.className='duration-presets';group.innerHTML=[15,30,45,60].map(n=>`<button type="button" data-duration="${n}" class="${Number($(id).value)===n?'selected':''}">${n} ${tr('分钟')}</button>`).join('');$(id).after(group);group.onclick=e=>{const b=e.target.closest('[data-duration]');if(!b)return;$(id).value=b.dataset.duration;for(const option of group.children)option.classList.toggle('selected',option===b)}}
+
+// Keep the guide available before sign-in and reuse the existing entry points.
+;(() => {
+  Object.assign(translations, {'新手指引':'Quick guide',
+    'Move Club v1.1.0 · 更新日志':'Move Club v1.1.0 · What’s new',
+    '2026-12-30 · 新增饮食拍照记录、DeepSeek 整餐估算和首次登录引导，优化聊天发送。':'2026-12-30 · Photo food diary, DeepSeek estimates, first-login tour and smoother chat.',
+    'v1.0.0 · 网页打卡、运动日历和搭子圈子。':'v1.0.0 · Check-ins, calendar, friends and circles.'});
+  const launch = document.createElement('button');
+  launch.className = 'guide-launch';
+  launch.setAttribute('aria-haspopup', 'dialog');
+  launch.textContent = '新手指引';
+  document.querySelector('#home .greeting').append(launch);
+
+  const guide = document.createElement('dialog');
+  guide.id = 'moveGuide';
+  guide.setAttribute('aria-labelledby', 'guideTitle');
+  document.body.append(guide);
+
+  const steps = [
+    {
+      target: '.hero-cta', art: 'dumbbell',
+      title: ['从第一次打卡开始', 'Log your first workout'],
+      text: ['拍张照片，填上运动项目和时长。发布前可以选「仅自己可见」，也可以分享给圈子。', 'Add a photo, activity and duration. Keep it private with Only me, or share with a circle.'],
+      actions: [['去打卡', 'Check in', () => tab('checkin')]]
+    },
+    {
+      target: '#mealLaunch', art: 'kettlebell',
+      title: ['拍照记下这一餐', 'Log a meal'],
+      text: ['选好餐次，拍照或从相册选图。点选识别出的食物，调整克重，就能查看这一餐和全天的估算热量。', 'Pick a meal and take or upload a photo. Confirm the foods and adjust weights to estimate meal and daily calories.'],
+      actions: [['饮食记录', 'Food diary', () => $('mealLaunch').click()]]
+    },
+    {
+      target: '#weekDays', art: 'shoe',
+      title: ['安排下一练', 'Plan your next workout'],
+      text: ['在日历上选一天，点「添加计划」填好项目和时长。计划只有你能看，练完记得再打卡。', 'Pick a day and tap Add plan. Enter an activity and duration. Plans are private. Check in separately after training.'],
+      actions: [['添加计划', 'Add plan', addHomePlan]]
+    },
+    {
+      target: 'nav [data-tab="timeline"]', art: 'kettlebell',
+      title: ['在练迹回看每一次进步', 'Look back in Move notes'],
+      text: ['点「个人动态」查看自己的全部打卡。切到圈子，就能给搭子的动态点赞、留言。', 'Find every check-in in My workouts. Switch to a circle to like and comment on friends’ posts.'],
+      actions: [['查看个人动态', 'My workouts', () => $('openPersonalWorkouts').click()]]
+    },
+    {
+      target: 'nav [data-tab="companions"]', art: 'shoe',
+      title: ['找个搭子一起练', 'Find a workout buddy'],
+      text: ['点「搭子」里的「添加好友」，用对方完整的登录用户名发送申请。收到的邀请在「新的好友」里。', 'In Companions, tap Add friend and search by the exact username. Check Friend requests for invitations.'],
+      actions: [['添加好友', 'Add friend', () => $('addCompanion').click()]]
+    },
+    {
+      target: 'nav [data-tab="companions"]', art: 'dumbbell',
+      title: ['加入或创建训练圈', 'Join or start a circle'],
+      text: ['在「搭子」里搜圈子名称，或用邀请码加入。自己建圈时关闭名称搜索，就能只邀请熟人。', 'In Companions, search by circle name or enter an invite code. Turn off search when creating a circle to make it invite-only.'],
+      actions: [['查找圈子', 'Find circles', () => $('findCompanionCircle').click()],
+        ['创建圈子', 'Create circle', () => $('createCompanionCircle').click()]]
+    },
+    {
+      target: 'nav [data-tab="chat"]', art: 'kettlebell',
+      title: ['在消息里约好时间', 'Make plans in Messages'],
+      text: ['选一位好友私聊，或打开圈子群聊，问问大家下次什么时候一起练。', 'Send a friend a direct message or open a circle chat to plan your next session together.']
+    },
+    {
+      target: 'nav [data-tab="profile"]', art: 'shoe',
+      title: ['去「我的」看运动成果', 'Track progress in Me'],
+      text: ['这里能看运动统计和打卡记录，也能在个人设置里换头像、改昵称。想再看一遍指引，随时回首页。', 'Review stats and check-ins, or update your photo and nickname in Settings. Replay this guide anytime from Home.']
+    }
+  ];
+
+  guide.innerHTML = `
+    <div class="guide-spot"></div>
+    <section class="guide-card">
+      <div class="guide-top">
+        <b></b><div class="guide-meter" aria-hidden="true">${'<i></i>'.repeat(steps.length)}</div>
+        <button class="guide-skip"></button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h2 id="guideTitle"></h2>
+        <p></p>
+      </div>
+      <div class="guide-actions"></div>
+      <div class="guide-bottom">
+        <img alt="">
+        <button class="guide-back"></button>
+        <button class="guide-next" autofocus></button>
+      </div>
+    </section>`;
+  const card = guide.querySelector('.guide-card');
+  const spot = guide.querySelector('.guide-spot');
+  const next = guide.querySelector('.guide-next');
+  const back = guide.querySelector('.guide-back');
+  const skip = guide.querySelector('.guide-skip');
+  let index, initialScroll;
+
+  function positionGuide() {
+    if (!guide.open) return;
+    const target = document.querySelector(steps[index].target);
+    const height = guide.clientHeight;
+    card.style.maxHeight = '';
+    const navTop = document.querySelector('nav').getBoundingClientRect().top;
+    let rect = target.getBoundingClientRect();
+    if (target.closest('#home') && (rect.top < 12 || rect.bottom > navTop - 12 ||
+        Math.max(rect.top, height - rect.bottom) < card.offsetHeight + 28)) {
+      window.scrollBy({top: rect.top - 44, behavior:'instant'});
+      rect = target.getBoundingClientRect();
+    }
+    const above = rect.top > height - rect.bottom;
+    const space = above ? rect.top : height - rect.bottom;
+    Object.assign(spot.style, {
+      left: rect.left - 4 + 'px', top: rect.top - 4 + 'px',
+      width: rect.width + 8 + 'px', height: rect.height + 8 + 'px'
+    });
+    card.classList.toggle('above', above);
+    card.style.maxHeight = Math.max(100, space - 36) + 'px';
+    card.classList.toggle('compact', card.scrollHeight > card.clientHeight + 14);
+    card.style.top = (above ? rect.top - card.offsetHeight - 23 : rect.bottom + 23) + 'px';
+    const arrow = rect.left + rect.width / 2 - card.getBoundingClientRect().left;
+    card.style.setProperty('--pointer', Math.max(24, Math.min(card.offsetWidth - 24, arrow)) + 'px');
+  }
+
+  function renderStep() {
+    const lang = uiLanguage === 'en' ? 1 : 0;
+    const step = steps[index];
+    const last = index === steps.length - 1;
+    card.querySelector('b').textContent = (index + 1) + ' / ' + steps.length;
+    card.querySelectorAll('i').forEach((bar, n) => bar.classList.toggle('filled', n <= index));
+    card.querySelector('img').src = '/assets/icons/mascot-' + step.art + '.svg';
+    $('guideTitle').textContent = step.title[lang];
+    card.querySelector('p').textContent = step.text[lang];
+    skip.textContent = ['跳过', 'Skip'][lang];
+    skip.hidden = last;
+    back.hidden = index === 0;
+    back.textContent = ['上一步', 'Back'][lang];
+    next.textContent = (last ? ['完成', 'Done'] : ['下一步', 'Next'])[lang];
+    const actions = card.querySelector('.guide-actions');
+    actions.replaceChildren();
+    for (const action of step.actions || []) {
+      const button = document.createElement('button');
+      button.textContent = action[lang] + ' ↗';
+      button.onclick = () => {
+        guide.close();
+        if (!token) return showAuth('login');
+        action[2]();
+      };
+      actions.append(button);
+    }
+    card.scrollTop = 0;
+    positionGuide();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      card.animate([{opacity:0,translate:'0 6px'}, {opacity:1,translate:'0 0'}], {duration:180});
+    }
+  }
+
+  // Wait for the recovery-code dialog and all guide targets before claiming.
+  window.offerFirstGuide = async () => {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', window.offerFirstGuide, {once:true});
+      return;
+    }
+    const account = user?.id;
+    const ready = () => token && account && user?.id === account && current === 'home' &&
+      !document.querySelector('dialog[open]') && steps.every(step => document.querySelector(step.target));
+    if (!ready()) return;
+    try {
+      const result = await api('/guide/claim', {account}, '');
+      if (result.show && ready()) launch.click();
+    } catch {
+      // A failed claim must never block login or manual access.
+    }
+  };
+  const layoutObserver = new ResizeObserver(positionGuide);
+  launch.onclick = () => {
+    index = 0;
+    initialScroll = window.scrollY;
+    guide.showModal();
+    renderStep();
+    layoutObserver.observe($('home'));
+    layoutObserver.observe(document.querySelector('nav'));
+    window.addEventListener('resize', positionGuide);
+  };
+  guide.onclose = () => {
+    layoutObserver.disconnect();
+    window.removeEventListener('resize', positionGuide);
+    if (current === 'home') window.scrollTo({top:initialScroll, behavior:'instant'});
+  };
+  skip.onclick = () => guide.close();
+  back.onclick = () => { if (index > 0) { index--; renderStep(); } };
+  next.onclick = () => {
+    if (index === steps.length - 1) return guide.close();
+    index++;
+    renderStep();
+  };
+  guide.onkeydown = e => {
+    if (e.key === 'ArrowRight') next.click();
+    if (e.key === 'ArrowLeft') back.click();
+  };
+})();

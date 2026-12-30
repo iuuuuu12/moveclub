@@ -5,6 +5,12 @@ COLORS=['#f4efdf','#e5e7eb','#d9edfa','#dcebdc','#f5dce3','#243b64']
 def route(user,path,method,body,headers):
  import cloud_app as s
  path=urlparse(path).path;uid=user['id']
+ if path=='/api/guide/claim' and method=='POST':
+  # Only one tab/device can win this conditional update.
+  if not user.get('guide_pending') or body.get('account')!=uid:
+   return 200,{'show':False}
+  claimed=s.patch('users',{'guide_pending':False},id='eq.'+uid,guide_pending='eq.true',select='id')
+  return 200,{'show':bool(claimed)}
  if path=='/api/appearance':
   if method=='GET':return 200,user.get('appearance') or {}
   if method!='POST':raise s.Failure(405,'请求方法不支持')

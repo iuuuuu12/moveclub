@@ -69,6 +69,8 @@ document.body.classList.toggle('dark',JSON.parse(localStorage.getItem('fitPrefer
 const translationObserver=new MutationObserver(()=>translateUI());translationObserver.observe(document.body,{childList:true,subtree:true,characterData:true});translateUI();
 
 // Account for actual navigation and visual viewport heights, including mobile keyboards.
+const chatNavigation=document.querySelector('.shell > aside');
+const localBanner=document.querySelector('.local-environment');
 let chatViewportBaseline=window.innerHeight;
 function syncChatViewport(){
  const viewport=window.visualViewport,height=viewport?viewport.height:window.innerHeight;
@@ -76,8 +78,8 @@ function syncChatViewport(){
  const keyboardOpen=current==='chat'&&focused&&(Math.max(chatViewportBaseline,window.innerHeight)-height>100||height<420);
  if(!focused&&height>=window.innerHeight-30)chatViewportBaseline=height;
  document.body.classList.toggle('chat-keyboard-open',keyboardOpen);
- document.documentElement.style.setProperty('--chat-viewport-height',Math.round(height)+'px');
- if(!keyboardOpen){const height=document.querySelector('aside').getBoundingClientRect().height;if(height>0)document.documentElement.style.setProperty('--chat-nav-height',Math.ceil(height)+'px')}
+ document.documentElement.style.setProperty('--chat-viewport-height',Math.round(height-(localBanner?.offsetHeight||0))+'px');
+ if(!keyboardOpen){const height=chatNavigation.getBoundingClientRect().height;if(height>0)document.documentElement.style.setProperty('--chat-nav-height',Math.ceil(height)+'px')}
 }
 function setChatLayout(enabled){document.body.classList.toggle('chat-mode',enabled);if(!enabled)document.body.classList.remove('chat-keyboard-open');syncChatViewport()}
 window.addEventListener('resize',syncChatViewport);
@@ -85,7 +87,7 @@ window.visualViewport?.addEventListener('resize',syncChatViewport);
 window.visualViewport?.addEventListener('scroll',syncChatViewport);
 $('messageInput').addEventListener('focus',syncChatViewport);
 $('messageInput').addEventListener('blur',syncChatViewport);
-if(window.ResizeObserver)new ResizeObserver(syncChatViewport).observe(document.querySelector('aside'));
+if(window.ResizeObserver)new ResizeObserver(syncChatViewport).observe(chatNavigation);
 syncChatViewport();
 
 

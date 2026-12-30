@@ -10,7 +10,59 @@ const resetSpaceBeforeMessaging=resetCircleSpace;resetCircleSpace=function(){cha
 setCircleMode=function(mode,load=true){circleMode='chat';paintCircleScope();if(load&&token&&current==='chat')loadChat().catch(error=>toast(error.message))};
 loadCircle=function(){return loadChat()};
 async function loadChat(){if(!token||!chatPeer&&!activeSpace){paintCircleScope();return}const key=chatPeer?'dm:'+chatPeer.id:'circle:'+window.fitCircleId;if(chatPendingKey===key)return;chatPendingKey=key;const epoch=accountEpoch,id=++chatRequestEpoch;try{const messages=await api(chatPeer?'/dm/'+chatPeer.id:'/messages');if(epoch!==accountEpoch||id!==chatRequestEpoch)return;paintCircleScope();const signature=key+uiLanguage+JSON.stringify(messages);if(signature===lastMessages)return;const box=$('messages'),nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<90;lastMessages=signature;box.innerHTML=messages.length?messages.map(m=>`<article class="chat-message ${m.user_id===user.id?'mine':'other'}">${contactAvatar({id:m.user_id,name:m.name,avatar:m.avatar})}<div class="chat-message-main"><small class="chat-author user-content">${esc(m.name)}</small><div class="bubble user-content">${esc(m.text)}</div><time>${localTime(m.created)}</time></div></article>`).join(''):`<div class="empty chat-empty"><span>☏</span>${tr(chatPeer?'这是你们的第一句话，打个招呼吧。':'这里还很安静，和朋友打个招呼吧 👋')}</div>`;loadAvatarImages(box);if(nearBottom)box.scrollTop=box.scrollHeight;if(typeof markInboxRead==='function'&&messages.length&&current==='chat'&&chatDetailOpen)await markInboxRead(chatPeer?'dm:'+chatPeer.id:'circle:'+window.fitCircleId,Math.max(...messages.map(m=>m.id)))}catch(error){if(epoch!==accountEpoch)return;toast(error.message);if(error.status===403){if(chatPeer){chatPeer=null;accountEpoch++;lastMessages='';$('messages').replaceChildren();paintCircleScope();openConversations()}else refreshCircles().catch(()=>{})}}finally{if(chatPendingKey===key)chatPendingKey=null}}
-$('chatForm').onsubmit=async e=>{e.preventDefault();if(!chatPeer&&!activeSpace)return openConversations();const button=e.submitter,input=$('messageInput'),text=input.value.trim(),epoch=accountEpoch;if(!text)return;button.disabled=true;try{await api(chatPeer?'/dm/'+chatPeer.id:'/messages',{text});if(epoch!==accountEpoch)return;if(input.value.trim()===text)input.value='';await loadChat();$('messages').scrollTop=$('messages').scrollHeight}catch(error){toast(error.message)}finally{button.disabled=false;paintCircleScope()}};
+// Keep the composer focused while a tap becomes a click, so the keyboard
+// doesn't collapse and move the send button before the click lands.
+{
+  const form = $('chatForm'), input = $('messageInput'), button = form.querySelector('button');
+  let composing = false, sending = false;
+  input.setAttribute('enterkeyhint', 'send');
+  button.type = 'submit';
+  function keepFocus(event) {
+    if (event.button === 0 && document.activeElement === input) event.preventDefault();
+  }
+  button.addEventListener('pointerdown', keepFocus);
+  button.addEventListener('mousedown', keepFocus);
+  input.addEventListener('compositionstart', () => { composing = true; });
+  input.addEventListener('compositionend', () => { composing = false; });
+  input.addEventListener('blur', () => { composing = false; });
+
+  function submitFromKeyboard(event) {
+    if (composing || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    if (!event.repeat && !sending && !button.disabled && input.value.trim()) {
+      form.requestSubmit(button);
+    }
+  }
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter') submitFromKeyboard(event);
+  });
+  input.addEventListener('beforeinput', event => {
+    if (event.inputType === 'insertLineBreak' || event.inputType === 'insertParagraph') {
+      submitFromKeyboard(event);
+    }
+  });
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (sending || composing || input.disabled || button.disabled) return;
+    if (!chatPeer && !activeSpace) return openConversations();
+    const text = input.value.trim(), epoch = accountEpoch;
+    if (!text) return;
+    sending = button.disabled = true;
+    try {
+      await api(chatPeer ? '/dm/' + chatPeer.id : '/messages', {text});
+      if (epoch !== accountEpoch) return;
+      if (input.value.trim() === text) input.value = '';
+      await loadChat();
+      $('messages').scrollTop = $('messages').scrollHeight;
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      sending = button.disabled = false;
+      paintCircleScope();
+    }
+  };
+}
 async function refreshFriends(){const epoch=accountEpoch,id=++friendLoadEpoch;const data=await api('/friends');if(epoch!==accountEpoch||id!==friendLoadEpoch)return;friendData=data;paintFriends();return data}
 function paintFriends(){
  $('friendRequestCount').textContent=friendData.incoming.length||'';

@@ -35,6 +35,7 @@ services:
       - ./web:/app/web:ro
     environment:
       FIT_LOCAL_DEV: '1'
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       FIT_BACKEND: postgrest
       FIT_WECHAT_LOGIN_ENABLED: ${FIT_WECHAT_LOGIN_ENABLED:-0}
       FIT_WECHAT_APPID: ${FIT_WECHAT_APPID:-}

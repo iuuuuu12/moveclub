@@ -19,7 +19,7 @@ def call(service,action,body,version=None):
   error=value.get('error',{});raise RuntimeError('Cloud API failed: '+str(error.get('code','unknown'))+' '+str(error.get('message',''))[:250])
  return value.get('data',value)
 def package():
- paths=[ROOT/'Dockerfile']+[ROOT/'server'/n for n in ['wsgi.py','cloud_app.py','cloud_circles.py','cloud_social.py','cloud_experience.py','cloud_workouts.py','auth.py','wechat_login.py','requirements.txt']]
+ paths=[ROOT/'Dockerfile']+[ROOT/'server'/n for n in ['wsgi.py','cloud_app.py','cloud_circles.py','cloud_social.py','cloud_experience.py','cloud_workouts.py','meals.py','meal_vision.py','meal_deepseek.py','meal_foods.json','auth.py','wechat_login.py','requirements.txt']]
  paths+=sorted((ROOT/'web').rglob('*'))
  buffer=io.BytesIO()
  with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as out:

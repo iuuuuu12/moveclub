@@ -1,5 +1,6 @@
 import os, json, sqlite3, secrets, base64, re, hashlib
 import auth
+import meals
 from pathlib import Path
 from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta
@@ -27,8 +28,13 @@ with db() as c:
  columns={x['name'] for x in c.execute('PRAGMA table_info(users)')}
  for column,definition in [('avatar',"TEXT DEFAULT ''"),('theme',"TEXT DEFAULT 'light'"),('language',"TEXT DEFAULT 'zh'")]:
   if column not in columns:c.execute(f'ALTER TABLE users ADD COLUMN {column} {definition}')
+ if 'guide_pending' not in columns:
+  c.execute('ALTER TABLE users ADD COLUMN guide_pending INTEGER NOT NULL DEFAULT 1')
+  c.execute('UPDATE users SET guide_pending=0')
  c.execute('CREATE TABLE IF NOT EXISTS plans(id INTEGER PRIMARY KEY,user_id TEXT REFERENCES users(id),day TEXT,kind TEXT,minutes INTEGER,note TEXT,done INTEGER DEFAULT 0)')
  c.execute('CREATE INDEX IF NOT EXISTS plans_owner_day ON plans(user_id,day)')
+ c.execute('CREATE TABLE IF NOT EXISTS meals(id TEXT PRIMARY KEY,user_id TEXT REFERENCES users(id) ON DELETE CASCADE,day TEXT,slot INTEGER,items TEXT,photo TEXT,created INTEGER)')
+ c.execute('CREATE INDEX IF NOT EXISTS meals_owner_day ON meals(user_id,day)')
 auth.initialize(db)
 def now(): return datetime.now(TZ).isoformat(timespec='seconds')
 def clean(v,n):
@@ -51,7 +57,7 @@ class Handler(BaseHTTPRequestHandler):
   path=urlparse(self.path).path
   try:
    if not path.startswith('/api/'):
-    files={'/':'index.html','/admin':'admin.html','/admin/':'admin.html','/admin.css':'admin.css','/admin.js':'admin.js','/style.css':'style.css','/app.js':'app.js','/auth-validation.js':'auth-validation.js','/account.js':'account.js','/circles.js':'circles.js','/moments.js':'moments.js','/messenger.js':'messenger.js','/experience.js':'experience.js','/community.js':'community.js'}
+    files={'/meals.js':'meals.js','/meals.css':'meals.css','/':'index.html','/admin':'admin.html','/admin/':'admin.html','/admin.css':'admin.css','/admin.js':'admin.js','/style.css':'style.css','/app.js':'app.js','/auth-validation.js':'auth-validation.js','/account.js':'account.js','/circles.js':'circles.js','/moments.js':'moments.js','/messenger.js':'messenger.js','/experience.js':'experience.js','/community.js':'community.js'}
     if re.fullmatch(r'/assets/(?:icons|rewards)/[a-z0-9-]+\.svg',path):
      asset=ROOT/'web'/path.lstrip('/')
      return self.send(200,asset.read_bytes(),'image/svg+xml') if asset.is_file() else self.send(404,{'error':'图标不存在'})
@@ -90,6 +96,11 @@ class Handler(BaseHTTPRequestHandler):
     u=auth.current(c,self.headers)
     if not u:return self.send(401,{'error':'请先登录'})
     uid=u['id']
+    if path=='/api/guide/claim' and method=='POST':
+     claimed=body.get('account')==uid and c.execute('UPDATE users SET guide_pending=0 WHERE id=? AND guide_pending=1',(uid,)).rowcount
+     return self.send(200,{'show':bool(claimed)})
+    if path.startswith('/api/meals'):
+     return self.send(*meals.route(uid,self.path,method,body,db=c))
     if path.startswith('/api/photos/') and method=='GET':
      p=c.execute('SELECT * FROM photos WHERE id=?',(path.split('/')[-1],)).fetchone()
      return self.send(200,bytes(p['data']),p['mime']) if p else self.send(404,{'error':'照片不存在'})

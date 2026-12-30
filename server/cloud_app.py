@@ -7,6 +7,7 @@ from urllib.error import HTTPError
 from pathlib import Path
 from datetime import datetime,timedelta,timezone
 import auth
+import meals
 import wechat_login
 import cloud_circles as circles
 import cloud_social as social
@@ -107,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
   path=urlparse(self.path).path
   try:
    if not path.startswith('/api/'):
-    files={'/auth-validation.js':'auth-validation.js','/':'index.html','/admin':'admin.html','/admin/':'admin.html','/admin.css':'admin.css','/admin.js':'admin.js','/style.css':'style.css','/app.js':'app.js','/account.js':'account.js','/moments.js':'moments.js','/messenger.js':'messenger.js','/experience.js':'experience.js','/community.js':'community.js','/circles.js':'circles.js','/upgrade.js':'upgrade.js','/workouts.js':'workouts.js','/details.js':'details.js','/guest.js':'guest.js'}
+    files={'/meals.js':'meals.js','/meals.css':'meals.css','/auth-validation.js':'auth-validation.js','/':'index.html','/admin':'admin.html','/admin/':'admin.html','/admin.css':'admin.css','/admin.js':'admin.js','/style.css':'style.css','/app.js':'app.js','/account.js':'account.js','/moments.js':'moments.js','/messenger.js':'messenger.js','/experience.js':'experience.js','/community.js':'community.js','/circles.js':'circles.js','/upgrade.js':'upgrade.js','/workouts.js':'workouts.js','/details.js':'details.js','/guest.js':'guest.js'}
     if re.fullmatch(r'/assets/(?:icons|rewards)/[a-z0-9-]+\.svg',path):
      f=ROOT/'web'/path.lstrip('/')
      return self.send(200,f.read_bytes(),'image/svg+xml') if f.is_file() else self.send(404,{'error':'图标不存在'})
@@ -118,7 +119,7 @@ class Handler(BaseHTTPRequestHandler):
     return self.send(200,raw,{'html':'text/html; charset=utf-8','css':'text/css','js':'text/javascript'}[f.suffix[1:]])
    if path=='/api/health':
     rows('users',select='id',limit=1)
-    return self.send(200,{'ok':True,'backend':os.environ.get('FIT_BACKEND','cloudbase')})
+    return self.send(200,{'ok':True,'backend':os.environ.get('FIT_BACKEND','cloudbase'),'version':'1.1.0'})
    if os.environ.get('FIT_BOOTSTRAP_PENDING')=='1':
     if path=='/api/auth/options' and method=='GET':return self.send(200,{'wechat':False,'phone':False,'setupPending':True})
     raise Failure(503,'正式环境正在初始化，暂不开放登录或注册')
@@ -216,6 +217,9 @@ class Handler(BaseHTTPRequestHandler):
     if path not in auth.ADMIN_ACCOUNT_PATHS:raise Failure(403,'请在管理后台操作')
    if binding_required(user) and not (path.startswith('/api/auth/') or path in ['/api/me','/api/profile','/api/feedback']):
     raise Failure(403,'请先在小程序个人设置中绑定微信，再使用运动和社交功能')
+   if path.startswith('/api/meals'):
+    import sys
+    return self.send(*meals.route(uid,self.path,method,body,cloud=sys.modules[__name__]))
    workout_result=workouts.route(user,self.path,method,body,self.headers)
    if workout_result:return self.send(*workout_result)
    experience_result=experience.route(user,self.path,method,body,self.headers)

@@ -1,0 +1,63 @@
+#mealLaunch{display:flex;align-items:center;text-align:left;gap:12px;width:100%;margin:14px 0;padding:12px 16px;border-radius:22px;background:#f8e8d6;color:#293e30}
+#mealLaunch span{display:grid;gap:5px;font-size:16px}
+#mealLaunch small{font-size:12px;color:#5c5947}
+#mealLaunch strong,#foodDiary .m-group>div button{margin-left:auto;display:grid;place-items:center;border-radius:50%;background:#294c39;color:white;font-size:21px;width:39px;height:39px}
+body:has(#foodDiary[open]){overflow:hidden}
+#foodDiary{width:min(100% - 18px,420px);max-width:none;max-height:94dvh;padding:0 18px 16px;overscroll-behavior:contain;scroll-padding:70px 0 80px}
+#foodDiary button{min-height:40px;font-weight:600}
+#foodDiary button:disabled{cursor:default;opacity:.45}
+#foodDiary input{min-width:0;width:100%;font-size:16px;color:var(--ink);border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px}
+#foodDiary .m-head,.m-date,.m-group>div,.m-entry,.m-slots,.m-picks,.m-save,.m-photo div{display:flex;align-items:center;gap:8px}
+#foodDiary .m-head,.m-save{justify-content:space-between;position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0}
+#foodDiary h2{margin:0;font-size:22px}
+.m-head button,.m-date button{width:42px;font-size:24px}
+.m-date{justify-content:center;margin-bottom:14px}
+#foodDiary .m-date input{width:160px;text-align:center;border:0;font-weight:600}
+.m-total{background:#294c39;color:#fff;border-radius:22px;padding:22px;font-size:14px}
+.m-total b{font-size:40px;font-weight:700;letter-spacing:-1px}
+#foodDiary .m-total small{color:#e4edda;font-size:12px}
+.m-bar{display:flex;overflow:hidden;margin:12px 0 8px;border-radius:5px;background:#ffffff29;height:8px}
+.m-group>div::before{content:'';width:10px;height:10px;border-radius:50%}
+.m-bar i:nth-child(1),.m-group:nth-of-type(1)>div::before{background:#cced87}
+.m-bar i:nth-child(2),.m-group:nth-of-type(2)>div::before{background:#ffbc80}
+.m-bar i:nth-child(3),.m-group:nth-of-type(3)>div::before{background:#bcb2ed}
+.m-bar i:nth-child(4),.m-group:nth-of-type(4)>div::before{background:#77ccc7}
+.m-group{border-bottom:1px solid var(--line);padding:12px 0}
+.m-group>div>b{font-size:16px}
+.m-group>div>span{font-size:12px;opacity:.72}
+.m-entry{width:100%;text-align:left;margin-top:8px;padding:4px 0}
+.m-entry img{width:52px;height:52px;border-radius:14px;object-fit:cover}
+.m-entry span{flex:1;overflow-wrap:anywhere}
+#foodDiary .m-entry small,#foodDiary .m-note{color:var(--ink);font-size:12px;opacity:.74;line-height:1.6}
+.m-slots{gap:3px;padding:4px;border-radius:16px;background:var(--line)}
+.m-slots button{flex:1;padding:0 2px;border-radius:13px;font-size:13px}
+.m-slots button[aria-pressed=true],.m-save button{background:var(--lime);color:#253d31}
+.m-photo{border-radius:20px;overflow:hidden;background:#f4dfc8;color:#294632;margin:14px 0}
+.m-photo img{display:block;max-height:185px;width:100%;object-fit:contain;background:#0001}
+.m-photo div{justify-content:center;min-height:68px}
+.m-photo button{background:#ffffffba;border-radius:24px;padding:0 14px}
+#foodDiary [role=status]:not(:empty){font-weight:600;margin:12px 0}
+.m-picks{flex-wrap:wrap;gap:6px;margin:10px 0}
+#foodDiary .m-picks button{border-radius:14px;padding:7px 10px;min-height:36px;border:1px solid var(--line);font-size:13px}
+#foodDiary #matches button{background:var(--lime);color:#253d31}
+#foodDiary [data-custom]{font-size:13px;padding-left:0}
+.m-item{display:grid;grid-template-columns:1fr 1fr 70px;gap:9px;align-items:end;padding:14px 0;border-top:1px solid var(--line)}
+#foodDiary .m-item [data-name]{grid-column:span 2;font-weight:600}
+.m-item button{font-size:20px}
+.m-item label{font-size:12px;display:grid;gap:4px;min-width:0}
+.m-item strong{align-self:end;padding-bottom:12px;text-align:right;font-size:13px}
+.m-save{top:auto;bottom:-1px;border-top:1px solid var(--line);font-size:18px}
+.m-save button{border-radius:24px;padding:4px 24px;font-size:15px}
+#foodDiary [data-delete]{width:100%;color:#b94d43}
+#foodDiary [hidden]{display:none}
+@media(max-width:365px){#foodDiary{padding:0 12px 12px}.m-photo button{padding:0 8px}.m-slots button{font-size:11px}}
+#foodDiary #matches small{display:block;color:#33462b;font-size:11px;font-weight:500;line-height:1.6}
+#foodDiary #matches button{text-align:left}
+.m-ai{text-align:center}
+#foodDiary .m-ai button,#foodDiary .m-result button{width:100%;background:#294c39;color:#fff;border-radius:16px;padding:10px}
+#foodDiary .m-ai small{display:block;color:var(--ink);opacity:.76;line-height:1.6;margin:6px 0}
+.m-result{width:100%;padding:14px;border-radius:18px;background:#e8f2da;color:#24392c}
+.m-result b{font-size:21px}
+.m-result>div,.m-nutrients{display:flex;justify-content:space-between;gap:6px;margin:10px 0;flex-wrap:wrap;overflow-wrap:anywhere}
+.m-nutrients,#mealMacros{font-size:12px}
+.m-result>div:not(.m-nutrients){border-top:1px solid #27493420;padding-top:10px}
