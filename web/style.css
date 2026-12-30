@@ -136,3 +136,6 @@ nav button{position:relative}.unread-badge{display:inline-grid;place-items:cente
 .auth-field-error{color:#b42318;font-size:12px;line-height:1.5;font-weight:600;text-align:right;overflow-wrap:anywhere;min-width:0}
 #loginForm input[aria-invalid="true"]{border-color:#b42318;box-shadow:0 0 0 1px #b42318}
 .dark .auth-field-error{color:#ffb4ab}.dark #loginForm input[aria-invalid="true"]{border-color:#ffb4ab;box-shadow:0 0 0 1px #ffb4ab}
+
+footer .icp{display:block;width:fit-content;margin:10px auto 0;padding:6px 4px;color:var(--muted,#686b62);font-size:12px;letter-spacing:.02em;text-decoration:none}
+footer .icp:hover,footer .icp:focus-visible{text-decoration:underline}

@@ -29,7 +29,11 @@ def application(environ,start_response):
  for key in ('CONTENT_TYPE','CONTENT_LENGTH'):
   if environ.get(key):request.headers[key.replace('_','-')]=environ[key]
  request.rfile=environ.get('wsgi.input',BytesIO())
- request.client_address=(environ.get('REMOTE_ADDR','unknown'),0)
+ peer=environ.get('REMOTE_ADDR','unknown')
+ # Only the local Nginx proxy may supply the actual peer for login limits.
+ if peer=='127.0.0.1' and os.environ.get('FIT_LOCAL_PROXY')=='1':
+  peer=environ.get('HTTP_X_REAL_IP') or peer
+ request.client_address=(peer,0)
  method=environ.get('REQUEST_METHOD','GET')
  if method not in ('GET','POST'):
   request.send(405,{'error':'请求方法不支持'},extra=[('Allow','GET, POST')])
